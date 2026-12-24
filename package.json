@@ -1,0 +1,80 @@
+{
+  "name": "@rdxdata/mcp-server",
+  "version": "1.0.0",
+  "description": "MCP server for the RDX Data Network: 23 pay-per-call data APIs for AI agents (crypto, DeFi, Web3 security, web utilities, commodities), paid with an API key, Skyfire or USDC over x402.",
+  "keywords": [
+    "mcp",
+    "mcp-server",
+    "model-context-protocol",
+    "x402",
+    "skyfire",
+    "usdc",
+    "base",
+    "ai-agents",
+    "crypto-api",
+    "defi",
+    "funding-rate",
+    "arbitrage",
+    "smart-contract-security",
+    "web-scraping"
+  ],
+  "homepage": "https://rdxdata.xyz",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/dautonb/rdxdata-mcp-ts.git"
+  },
+  "bugs": {
+    "url": "https://github.com/dautonb/rdxdata-mcp-ts/issues"
+  },
+  "license": "MIT",
+  "author": "Dat Nguyen",
+  "type": "module",
+  "bin": {
+    "rdxdata-mcp-server": "dist/cli.js"
+  },
+  "main": "./dist/cjs/index.js",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "import": {
+        "types": "./dist/index.d.ts",
+        "default": "./dist/index.js"
+      },
+      "require": {
+        "types": "./dist/cjs/index.d.ts",
+        "default": "./dist/cjs/index.js"
+      }
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": ">=18"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "smoke": "node scripts/smoke.mjs",
+    "prepublishOnly": "npm run typecheck && npm test && npm run build && npm run smoke"
+  },
+  "devDependencies": {
+    "@modelcontextprotocol/sdk": "^1.32.3",
+    "@noble/curves": "^1.9.8",
+    "@noble/hashes": "^1.8.2",
+    "@types/node": "^22.20.8",
+    "esbuild": "^0.28.2",
+    "typescript": "^5.9.3",
+    "vitest": "^5.1.2",
+    "zod": "^4.6.7"
+  }
+}
