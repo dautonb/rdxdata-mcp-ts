@@ -12,7 +12,7 @@ describe('README', () => {
   });
 
   it('has only valid JSON in its configuration blocks', () => {
-    const blocks = [...readme.matchAll(/```json\n([\s\S]*?)```/g)].map((m) => JSON.parse(m[1] as string));
+    const blocks = [...readme.matchAll(/```json\r?\n([\s\S]*?)```/g)].map((m) => JSON.parse(m[1] as string));
     const configs = blocks.filter((b) => b.mcpServers);
     expect(configs).toHaveLength(4);
     for (const config of configs) expect(config.mcpServers.rdxdata.args.at(-1)).toBe('@rdxdata/mcp-server');
