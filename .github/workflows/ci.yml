@@ -18,6 +18,16 @@ jobs:
       - run: npm run build
       - uses: actions/upload-artifact@v4
         with: { name: dist, path: dist }
+  # The package is published from Windows, so everything `npm publish` runs first must pass there too.
+  publish-steps-windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - run: npm run prepublishOnly
+      - run: npm publish --dry-run --ignore-scripts
   # The built package must start on every supported Node.js version, and on Windows and macOS too.
   start:
     needs: test
