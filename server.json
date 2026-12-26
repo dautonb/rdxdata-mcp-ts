@@ -1,0 +1,52 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.dautonb/rdxdata-mcp-ts",
+  "title": "RDX Data Network (Node)",
+  "description": "23 pay-per-call crypto, Web3 security and web data APIs as tools. API key, x402 USDC or Skyfire.",
+  "websiteUrl": "https://rdxdata.xyz",
+  "repository": {
+    "url": "https://github.com/dautonb/rdxdata-mcp-ts",
+    "source": "github"
+  },
+  "version": "1.0.1",
+  "packages": [
+    {
+      "registryType": "npm",
+      "identifier": "@rdxdata/mcp-server",
+      "version": "1.0.1",
+      "transport": {
+        "type": "stdio"
+      },
+      "environmentVariables": [
+        {
+          "name": "RDX_API_KEY",
+          "description": "Prepaid RDX API key (rdx_live_...). Tried first; nothing is signed.",
+          "isRequired": false,
+          "format": "string",
+          "isSecret": true
+        },
+        {
+          "name": "X402_PRIVATE_KEY",
+          "description": "Private key of a dedicated wallet holding USDC on Base. Payments are signed on this machine; no ETH is needed.",
+          "isRequired": false,
+          "format": "string",
+          "isSecret": true
+        },
+        {
+          "name": "SKYFIRE_API_KEY",
+          "description": "Skyfire Buyer agent API key.",
+          "isRequired": false,
+          "format": "string",
+          "isSecret": true
+        },
+        {
+          "name": "RDX_MAX_PAYMENT_USDC",
+          "description": "Highest price the server may pay for one call, in USDC (default 0.25).",
+          "isRequired": false,
+          "format": "string",
+          "isSecret": false
+        }
+      ]
+    }
+  ]
+}
