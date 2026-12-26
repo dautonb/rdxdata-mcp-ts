@@ -1,6 +1,7 @@
 {
   "name": "@rdxdata/mcp-server",
-  "version": "1.0.0",
+  "version": "1.0.1",
+  "mcpName": "io.github.dautonb/rdxdata-mcp-ts",
   "description": "MCP server for the RDX Data Network: 23 pay-per-call data APIs for AI agents (crypto, DeFi, Web3 security, web utilities, commodities), paid with an API key, Skyfire or USDC over x402.",
   "keywords": [
     "mcp",
