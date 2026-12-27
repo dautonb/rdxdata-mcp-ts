@@ -83,6 +83,24 @@ describe('402 with a wallet', () => {
     expect(message.payload.authorization.nonce).toMatch(/^0x[0-9a-f]{64}$/);
   });
 
+  it.each([{ 'x-charged': '0' }, { 'x-billable': 'false' }])('reports 0 USDC when the service took nothing: %o', async (headers) => {
+    const { client } = testClient(WALLET, [(request) => challenge(request), () => json({ billable: false }, 200, headers)]);
+    expect(await client.call(GAS)).toEqual({
+      ok: true,
+      data: { billable: false },
+      payment: { via: 'x402', usdc: '0', charged: false },
+    });
+  });
+
+  it('believes a settled transaction more than the header', async () => {
+    const receipt = Buffer.from(JSON.stringify({ success: true, transaction: TX })).toString('base64');
+    const { client } = testClient(WALLET, [
+      (request) => challenge(request),
+      () => json({}, 200, { 'x-charged': '0', 'payment-response': receipt }),
+    ]);
+    expect(await client.call(GAS)).toMatchObject({ payment: { usdc: '0.01', tx: TX } });
+  });
+
   it.each([{ headerOnly: true }, { bodyOnly: true }])('reads the offer from %o', async (options) => {
     const { client } = testClient(WALLET, [(request) => challenge(request, options), () => paid({})]);
     expect(await client.call(GAS)).toMatchObject({ ok: true, payment: { usdc: '0.01' } });
