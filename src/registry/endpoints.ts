@@ -161,15 +161,27 @@ export const RDX_ENDPOINTS: readonly RdxEndpoint[] = [
     priceUsdc: '0.05',
     summary: 'Matched Polymarket and Kalshi events with price spreads and edge after fees.',
     description:
-      'Compares the same real-world events on Polymarket and Kalshi and returns the price spreads between the two prediction markets, ranked as arbitrage opportunities with the edge after fees. Informational data, not financial advice.',
+      'Compares the same real-world events on Polymarket and Kalshi and returns the price spreads between the two prediction markets, ranked as arbitrage opportunities with the edge after estimated fees, the most you can win in USD and the days until settlement. Always read both markets\' rules before trading. Informational data, not financial advice.',
     input: z.strictObject({
       refresh: z.boolean().optional().describe('true re-prices the matched pairs first (a few seconds slower).'),
       include_pairs: z.boolean().optional()
         .describe('true also returns every matched pair, not only the profitable ones (about 4x larger).'),
+      sort: z.enum(['net', 'profit', 'annualized']).optional()
+        .describe('Order: net spread in points (default), maximum net profit in USD, or annualized net return.'),
+      min_net_spread: z.number().min(-100).max(100).optional().describe('Only pairs with at least this net spread, in points.'),
+      min_profit_usd: z.number().min(0).max(1_000_000).optional().describe('Only pairs that can win at least this much, in USD.'),
+      limit: z.number().int().min(1).max(300).optional().describe('Return at most this many pairs. Use 10 to 20 for a short answer.'),
     }),
     request: (a) => ({
       path: '/v1/markets/prediction-trends',
-      query: { refresh: a.refresh || undefined, include_pairs: a.include_pairs || undefined },
+      query: {
+        refresh: a.refresh || undefined,
+        include_pairs: a.include_pairs || undefined,
+        sort: a.sort,
+        min_net_spread: a.min_net_spread,
+        min_profit_usd: a.min_profit_usd,
+        limit: a.limit,
+      },
     }),
   }),
   defineEndpoint({
