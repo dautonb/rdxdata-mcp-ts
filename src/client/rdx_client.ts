@@ -58,14 +58,26 @@ export interface RdxRequest {
 
 export interface PaymentInfo {
   via: 'api_key' | 'x402' | 'skyfire';
-  /** x402: exactly the amount that was signed. */
+  /** x402: exactly the amount that was signed; '0' when the service did not take it. */
   usdc?: string;
+  /** Set when the service answered without charging, for example because its data was incomplete. */
+  charged?: false;
   /** API key and Skyfire: the listed price. The service takes the amount itself and does not report it back. */
   list_price_usdc?: string;
   tx?: string;
   credit_left_usdc?: string;
   /** Set when a free Skyfire identity token was used. */
   free?: true;
+}
+
+/** The service says it took nothing: `X-Charged: 0` or `X-Billable: false`. A settled transaction overrules both. */
+function notCharged(reply: Reply): boolean {
+  if (settlementTransaction(reply.headers)) return false;
+  const charged = reply.headers.get('x-charged')?.trim();
+  return (
+    (charged !== undefined && charged !== '' && Number(charged) === 0) ||
+    reply.headers.get('x-billable')?.trim().toLowerCase() === 'false'
+  );
 }
 
 export type RdxResult =
@@ -515,6 +527,10 @@ export class RdxClient {
   // ------------------------------------------------------------------ answers
 
   #finish(reply: Reply, payment: PaymentInfo | undefined): RdxResult {
+    if (payment && !payment.free && notCharged(reply)) {
+      const { list_price_usdc: _price, ...rest } = payment;
+      payment = { ...rest, usdc: '0', charged: false };
+    }
     const paid = payment ? { payment } : {};
     if (reply.status >= 200 && reply.status < 300) {
       if (isPaymentRequest(reply.headers, reply.text)) {

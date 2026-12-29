@@ -60,9 +60,9 @@ assert.equal(hello.result.serverInfo.name, 'rdxdata');
 send({ method: 'notifications/initialized' });
 
 const { tools } = (await request('tools/list', {})).result;
-assert.equal(tools.length, 27);
+assert.equal(tools.length, 28);
 const catalog = (await request('tools/call', { name: 'list_rdx_catalog', arguments: {} })).result;
-assert.equal(JSON.parse(catalog.content[0].text).tools.length, 25);
+assert.equal(JSON.parse(catalog.content[0].text).tools.length, 26);
 const invalid = (await request('tools/call', { name: 'score_web3_wallet_intelligence', arguments: { address: 'x' } })).result;
 assert.equal(invalid.isError, true);
 

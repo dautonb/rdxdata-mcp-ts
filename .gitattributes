@@ -1,0 +1,2 @@
+# Same line endings everywhere: the README checks and the published files must not depend on the machine.
+* text=auto eol=lf

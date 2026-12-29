@@ -1,6 +1,6 @@
 /**
  * The static registry: every endpoint of the RDX Data Network that is known to this version of the package.
- * All 23 services are covered by 25 tools (two services have two tools each). Endpoints that were added to
+ * All 24 services are covered by 26 tools (two services have two tools each). Endpoints that were added to
  * https://rdxdata.xyz later are picked up at run time by sync.ts.
  *
  * Adding a service: append one `defineEndpoint({...})`; the server, the catalog and the tests read this list.
@@ -33,6 +33,8 @@ const SECURITY_CHAINS = [
 ] as const;
 
 const FUNDING_VENUES = ['binance', 'bybit', 'okx', 'bitget', 'gate', 'hyperliquid', 'dydx'] as const;
+
+const COMMODITIES = ['wti', 'brent', 'natgas', 'gold', 'silver', 'copper'] as const;
 
 const QUANT_MODELS = [
   'kelly_criterion', 'amm_slippage', 'compound_apy', 'options_black_scholes', 'options_binomial',
@@ -161,15 +163,27 @@ export const RDX_ENDPOINTS: readonly RdxEndpoint[] = [
     priceUsdc: '0.05',
     summary: 'Matched Polymarket and Kalshi events with price spreads and edge after fees.',
     description:
-      'Compares the same real-world events on Polymarket and Kalshi and returns the price spreads between the two prediction markets, ranked as arbitrage opportunities with the edge after fees. Informational data, not financial advice.',
+      'Compares the same real-world events on Polymarket and Kalshi and returns the price spreads between the two prediction markets, ranked as arbitrage opportunities with the edge after estimated fees, the most you can win in USD and the days until settlement. Always read both markets\' rules before trading. Informational data, not financial advice.',
     input: z.strictObject({
       refresh: z.boolean().optional().describe('true re-prices the matched pairs first (a few seconds slower).'),
       include_pairs: z.boolean().optional()
         .describe('true also returns every matched pair, not only the profitable ones (about 4x larger).'),
+      sort: z.enum(['net', 'profit', 'annualized']).optional()
+        .describe('Order: net spread in points (default), maximum net profit in USD, or annualized net return.'),
+      min_net_spread: z.number().min(-100).max(100).optional().describe('Only pairs with at least this net spread, in points.'),
+      min_profit_usd: z.number().min(0).max(1_000_000).optional().describe('Only pairs that can win at least this much, in USD.'),
+      limit: z.number().int().min(1).max(300).optional().describe('Return at most this many pairs. Use 10 to 20 for a short answer.'),
     }),
     request: (a) => ({
       path: '/v1/markets/prediction-trends',
-      query: { refresh: a.refresh || undefined, include_pairs: a.include_pairs || undefined },
+      query: {
+        refresh: a.refresh || undefined,
+        include_pairs: a.include_pairs || undefined,
+        sort: a.sort,
+        min_net_spread: a.min_net_spread,
+        min_profit_usd: a.min_profit_usd,
+        limit: a.limit,
+      },
     }),
   }),
   defineEndpoint({
@@ -540,6 +554,23 @@ export const RDX_ENDPOINTS: readonly RdxEndpoint[] = [
       region: z.enum(['global', 'vietnam']).default('global').describe("'global' (default) or 'vietnam' for farm-gate prices."),
     }),
     request: (a) => ({ path: a.region === 'vietnam' ? '/v1/coffee/vietnam' : '/v1/coffee/global' }),
+  }),
+  defineEndpoint({
+    tool: 'get_commodity_prices_and_spreads',
+    title: 'Energy and metals prices, spreads and positioning',
+    category: 'commodities',
+    subdomain: 'commodity.rdxdata.xyz',
+    method: 'GET',
+    paths: ['/v1/commodity/prices'],
+    priceUsdc: '0.01',
+    summary: 'WTI, Brent, natural gas, gold, silver and copper prices, spreads, US inventories and fund positioning.',
+    description:
+      'Live perpetual prices (24/7, neither spot nor settlement prices) for WTI, Brent, natural gas, gold, silver and copper next to official EIA spot prices, with Brent-WTI, 3-2-1 crack and gold/silver spreads, US inventories and CFTC fund positioning. A spread needs all its legs: leave both inputs out to get every one. Official figures are published days later; each figure has its own as_of.',
+    input: z.strictObject({
+      symbols: csvOf(COMMODITIES, 'Comma-separated commodities. Leave out for all.').optional(),
+      group: z.enum(['energy', 'metals']).optional().describe("'energy' or 'metals'. Leave out for all; do not combine with symbols."),
+    }),
+    request: (a) => ({ path: '/v1/commodity/prices', query: { symbols: a.symbols?.toUpperCase(), group: a.group } }),
   }),
   defineEndpoint({
     tool: 'get_travel_flash_deals',

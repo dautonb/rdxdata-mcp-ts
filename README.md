@@ -1,6 +1,6 @@
 # @rdxdata/mcp-server
 
-MCP server for the [RDX Data Network](https://rdxdata.xyz): 23 pay-per-call data APIs that an AI agent can use as tools, from funding-rate arbitrage and rug-pull checks to clean web pages, PDF text and citation checks. Works with Claude Desktop, Cursor, Windsurf, Cline and every other client that starts MCP servers over stdio.
+MCP server for the [RDX Data Network](https://rdxdata.xyz): 24 pay-per-call data APIs that an AI agent can use as tools, from funding-rate arbitrage and rug-pull checks to clean web pages, PDF text and citation checks. Works with Claude Desktop, Cursor, Windsurf, Cline and every other client that starts MCP servers over stdio.
 
 ```bash
 npx -y @rdxdata/mcp-server
@@ -116,7 +116,7 @@ What the server refuses to pay:
 
 ## Tools
 
-25 paid tools cover the 23 services, and two tools are free: `list_rdx_catalog` (all tools with prices, and whether payment is set up) and `read_rdx_result` (the rest of an answer that was too long for one message).
+26 paid tools cover the 24 services, and two tools are free: `list_rdx_catalog` (all tools with prices, and whether payment is set up) and `read_rdx_result` (the rest of an answer that was too long for one message).
 
 ### Market & trading alpha
 
@@ -161,6 +161,7 @@ What the server refuses to pay:
 | Tool | What it returns | USDC per call | Service |
 | --- | --- | --- | --- |
 | `get_global_coffee_commodities` | Arabica and Robusta futures, soft commodities and Vietnam farm-gate prices. | 0.01 | coffee |
+| `get_commodity_prices_and_spreads` | WTI, Brent, natural gas, gold, silver and copper prices, spreads, US inventories and fund positioning. | 0.01 | commodity |
 | `get_travel_flash_deals` | Flight error fares, flash sales and hotel discounts with source links. | 0.05 | travel |
 
 ## Answers
@@ -228,7 +229,7 @@ npm run smoke       # starts dist/cli.js and speaks MCP to it
 To try a local build in a client, use `"command": "node"` and `"args": ["/absolute/path/to/rdxdata-mcp-ts/dist/cli.js"]`.
 
 ```
-src/registry/endpoints.ts   the 25 tools: name, description, host, method, price, Zod schema
+src/registry/endpoints.ts   the 26 tools: name, description, host, method, price, Zod schema
 src/registry/sync.ts        catalog of rdxdata.xyz, 24 h cache, fallback
 src/client/rdx_client.ts    authentication, payment, time limits, retries
 src/client/x402.ts          reading 402 answers, checking offers, building the payment header

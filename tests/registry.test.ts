@@ -7,7 +7,7 @@ import { PACKAGE_NAME, VERSION } from '../src/version.js';
 import { fakeNetwork, startSession, testConfig } from './helpers.js';
 
 const SERVICES = [
-  'alpha', 'coffee', 'compute', 'deps', 'dex', 'doc-parse', 'domain-trust', 'domains', 'funding', 'gas', 'llm-router',
+  'alpha', 'coffee', 'commodity', 'compute', 'deps', 'dex', 'doc-parse', 'domain-trust', 'domains', 'funding', 'gas', 'llm-router',
   'macro-fx', 'predict', 'price-watch', 'pulse', 'reader', 'rwa', 'sandbox', 'security', 'sentiment', 'travel', 'verify',
   'wallet-intel',
 ];
@@ -27,15 +27,15 @@ const REQUIRED_ARGUMENTS: Record<string, Record<string, unknown>> = {
 };
 
 describe('static registry', () => {
-  it('covers all 23 services', () => {
+  it('covers all 24 services', () => {
     const hosts = [...new Set(RDX_ENDPOINTS.map((e) => e.subdomain))].sort();
     expect(hosts).toEqual(SERVICES.map((s) => `${s}.rdxdata.xyz`).sort());
-    expect(hosts).toHaveLength(23);
+    expect(hosts).toHaveLength(24);
   });
 
-  it('has 25 tools with unique, valid names', () => {
+  it('has 26 tools with unique, valid names', () => {
     const names = RDX_ENDPOINTS.map((e) => e.tool);
-    expect(new Set(names).size).toBe(25);
+    expect(new Set(names).size).toBe(26);
     for (const name of names) expect(name).toMatch(/^[a-z][a-z0-9_]{2,63}$/);
   });
 
@@ -84,10 +84,12 @@ describe('MCP registration', () => {
     const network = fakeNetwork([]);
     const { call } = await startSession({ config: testConfig(), fetch: network.fetch });
     const all = await call('list_rdx_catalog');
-    expect(all.body.tools).toHaveLength(25);
+    expect(all.body.tools).toHaveLength(26);
     expect(all.body.payment).toEqual({ ready: false, methods: [], max_usdc_per_call: '0.25' });
     const some = await call('list_rdx_catalog', { category: 'commodities' });
-    expect(some.body.tools.map((t: { tool: string }) => t.tool)).toEqual(['get_global_coffee_commodities', 'get_travel_flash_deals']);
+    expect(some.body.tools.map((t: { tool: string }) => t.tool)).toEqual([
+      'get_global_coffee_commodities', 'get_commodity_prices_and_spreads', 'get_travel_flash_deals',
+    ]);
     expect(network.seen).toHaveLength(0);
   });
 });
