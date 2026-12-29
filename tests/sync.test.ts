@@ -7,20 +7,20 @@ import { CatalogSync, CATALOG_URL, discoverEndpoints, parseCatalog, type RemoteS
 import { fakeNetwork, hang, json, startSession, testConfig, type Handler } from './helpers.js';
 
 const newService = (overrides: Record<string, unknown> = {}) => ({
-  slug: 'macro-commodities-energy',
-  subdomain: 'commodity.rdxdata.xyz',
-  name: 'Macro Commodities & Energy',
-  description: 'Crude oil, natural gas and power spreads.',
+  slug: 'weather',
+  subdomain: 'weather.rdxdata.xyz',
+  name: 'Weather',
+  description: 'City forecasts by hour.',
   status: 'live',
   price_per_call: '0.02',
-  mcp_tools: ['get_energy_commodity_spreads'],
+  mcp_tools: ['get_city_weather'],
   endpoints: [
     {
       method: 'GET',
-      path: '/v1/commodity/{market}',
-      summary: 'Spreads of one energy market.',
+      path: '/v1/weather/{city}',
+      summary: 'Forecast of one city.',
       params: [
-        { name: 'market', in: 'path', example: 'crude', description: 'Market slug.' },
+        { name: 'city', in: 'path', example: 'hanoi', description: 'City slug.' },
         { name: 'days', in: 'query', example: 30, description: 'Days of history.' },
       ],
     },
@@ -61,13 +61,13 @@ describe('discovery', () => {
     const [tool, ...others] = discoverEndpoints(services(newService()));
     expect(others).toEqual([]);
     expect(tool).toMatchObject({
-      tool: 'get_energy_commodity_spreads', subdomain: 'commodity.rdxdata.xyz', method: 'GET', priceUsdc: '0.02', category: 'new',
+      tool: 'get_city_weather', subdomain: 'weather.rdxdata.xyz', method: 'GET', priceUsdc: '0.02', category: 'new',
     });
-    expect(tool?.description).toContain('Crude oil, natural gas and power spreads.');
+    expect(tool?.description).toContain('City forecasts by hour.');
     expect(tool?.input.safeParse({}).success).toBe(false); // the path parameter is required
-    expect(tool?.input.safeParse({ market: 'crude', dayz: 3 }).success).toBe(false);
-    expect(tool?.request(tool.input.parse({ market: '../a b', days: 7 }))).toEqual({
-      path: '/v1/commodity/..%2Fa%20b',
+    expect(tool?.input.safeParse({ city: 'hanoi', dayz: 3 }).success).toBe(false);
+    expect(tool?.request(tool.input.parse({ city: '../a b', days: 7 }))).toEqual({
+      path: '/v1/weather/..%2Fa%20b',
       query: { days: 7 },
     });
   });
@@ -172,10 +172,10 @@ describe('server with sync', () => {
   const withSync = (cacheDir = tempDir()) => testConfig({ RDX_SYNC: '1', RDX_CACHE_DIR: cacheDir, RDX_API_KEY: 'k' });
   const site = (doc: unknown): Handler => ({ url }) => (url.href === CATALOG_URL ? json(doc) : json({ called: url.pathname }));
 
-  it('starts at once with the 25 built-in tools while the site hangs', async () => {
+  it('starts at once with the 26 built-in tools while the site hangs', async () => {
     const started = Date.now();
     const session = await startSession({ config: withSync(), fetch: fakeNetwork(hang).fetch });
-    expect((await session.mcp.listTools()).tools).toHaveLength(27);
+    expect((await session.mcp.listTools()).tools).toHaveLength(28);
     expect(Date.now() - started).toBeLessThan(1_500);
   });
 
@@ -183,13 +183,13 @@ describe('server with sync', () => {
     const session = await startSession({ config: withSync(), fetch: fakeNetwork(site(document(newService()))).fetch });
     await session.synced;
     const { tools } = await session.mcp.listTools();
-    expect(tools).toHaveLength(28);
+    expect(tools).toHaveLength(29);
     expect(session.changes()).toBeGreaterThan(0);
-    expect(tools.find((t) => t.name === 'get_energy_commodity_spreads')?.description).toContain('Cost: $0.02 USDC per call.');
-    const result = await session.call('get_energy_commodity_spreads', { market: 'crude' });
-    expect(result.body.data).toEqual({ called: '/v1/commodity/crude' });
+    expect(tools.find((t) => t.name === 'get_city_weather')?.description).toContain('Cost: $0.02 USDC per call.');
+    const result = await session.call('get_city_weather', { city: 'hanoi' });
+    expect(result.body.data).toEqual({ called: '/v1/weather/hanoi' });
     const list = await session.call('list_rdx_catalog', { category: 'new' });
-    expect(list.body).toMatchObject({ catalog_source: 'network', coming_soon: ['Soon'], tools: [{ tool: 'get_energy_commodity_spreads', usdc: '0.02' }] });
+    expect(list.body).toMatchObject({ catalog_source: 'network', coming_soon: ['Soon'], tools: [{ tool: 'get_city_weather', usdc: '0.02' }] });
   });
 
   it('has the new tool from the first moment at the next start, without a request', async () => {
@@ -198,7 +198,7 @@ describe('server with sync', () => {
     await first.synced;
     const offline = fakeNetwork([]);
     const second = await startSession({ config: withSync(cacheDir), fetch: offline.fetch });
-    expect((await second.mcp.listTools()).tools).toHaveLength(28);
+    expect((await second.mcp.listTools()).tools).toHaveLength(29);
     expect(offline.seen).toHaveLength(0);
   });
 
@@ -223,7 +223,7 @@ describe('server with sync', () => {
     doc = document();
     clock.ms += DAY + 1;
     await session.call('list_rdx_catalog');
-    expect((await session.mcp.listTools()).tools).toHaveLength(27);
+    expect((await session.mcp.listTools()).tools).toHaveLength(28);
   });
 
   it('makes no request at all with RDX_SYNC=0', async () => {

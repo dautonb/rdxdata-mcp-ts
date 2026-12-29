@@ -78,6 +78,10 @@ describe('input validation', () => {
     expect(request('get_rwa_premium_analytics', { token_id: 'paxos-paxg' }).path).toBe('/v1/rwa/tokens/paxos-paxg');
     expect(request('get_rwa_premium_analytics', { venue_detail: true }).path).toBe('/v1/rwa/tokens');
     expect(request('get_global_coffee_commodities', { region: 'vietnam' }).path).toBe('/v1/coffee/vietnam');
+    expect(request('get_commodity_prices_and_spreads', { symbols: ' wti,Brent' })).toMatchObject({
+      path: '/v1/commodity/prices',
+      query: { symbols: 'WTI,BRENT' },
+    });
     expect(request('audit_smart_contract_security', { verdict: 'honeypot', limit: 3 }).query).toMatchObject({ verdict: 'HONEYPOT', limit: 3 });
     expect(request('calculate_quant_finance_model', { calc_type: 'impermanent_loss', params: { price_ratio: 2 } }).body).toEqual({
       calc_type: 'impermanent_loss',

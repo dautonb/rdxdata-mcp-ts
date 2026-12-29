@@ -1,6 +1,6 @@
 /**
  * The static registry: every endpoint of the RDX Data Network that is known to this version of the package.
- * All 23 services are covered by 25 tools (two services have two tools each). Endpoints that were added to
+ * All 24 services are covered by 26 tools (two services have two tools each). Endpoints that were added to
  * https://rdxdata.xyz later are picked up at run time by sync.ts.
  *
  * Adding a service: append one `defineEndpoint({...})`; the server, the catalog and the tests read this list.
@@ -33,6 +33,8 @@ const SECURITY_CHAINS = [
 ] as const;
 
 const FUNDING_VENUES = ['binance', 'bybit', 'okx', 'bitget', 'gate', 'hyperliquid', 'dydx'] as const;
+
+const COMMODITIES = ['wti', 'brent', 'natgas', 'gold', 'silver', 'copper'] as const;
 
 const QUANT_MODELS = [
   'kelly_criterion', 'amm_slippage', 'compound_apy', 'options_black_scholes', 'options_binomial',
@@ -552,6 +554,23 @@ export const RDX_ENDPOINTS: readonly RdxEndpoint[] = [
       region: z.enum(['global', 'vietnam']).default('global').describe("'global' (default) or 'vietnam' for farm-gate prices."),
     }),
     request: (a) => ({ path: a.region === 'vietnam' ? '/v1/coffee/vietnam' : '/v1/coffee/global' }),
+  }),
+  defineEndpoint({
+    tool: 'get_commodity_prices_and_spreads',
+    title: 'Energy and metals prices, spreads and positioning',
+    category: 'commodities',
+    subdomain: 'commodity.rdxdata.xyz',
+    method: 'GET',
+    paths: ['/v1/commodity/prices'],
+    priceUsdc: '0.01',
+    summary: 'WTI, Brent, natural gas, gold, silver and copper prices, spreads, US inventories and fund positioning.',
+    description:
+      'Live perpetual prices (24/7, neither spot nor settlement prices) for WTI, Brent, natural gas, gold, silver and copper next to official EIA spot prices, with Brent-WTI, 3-2-1 crack and gold/silver spreads, US inventories and CFTC fund positioning. A spread needs all its legs: leave both inputs out to get every one. Official figures are published days later; each figure has its own as_of.',
+    input: z.strictObject({
+      symbols: csvOf(COMMODITIES, 'Comma-separated commodities. Leave out for all.').optional(),
+      group: z.enum(['energy', 'metals']).optional().describe("'energy' or 'metals'. Leave out for all; do not combine with symbols."),
+    }),
+    request: (a) => ({ path: '/v1/commodity/prices', query: { symbols: a.symbols?.toUpperCase(), group: a.group } }),
   }),
   defineEndpoint({
     tool: 'get_travel_flash_deals',
